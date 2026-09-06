@@ -34,6 +34,7 @@ export default function ServicesPage() {
             <select className={`${inputClass} md:col-span-3 lg:col-span-1`} aria-label="Sort services" defaultValue="recommended">
               <option value="recommended">Recommended</option>
               <option>Price: low to high</option>
+              <option>Price: high to</option>
               <option>Top rated</option>
             </select>
           </div>

@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatusBadge } from "@/components/ui";
-import { bookings, formatPrice } from "@/lib/mock-data";
+import { formatPrice } from "@/lib/mock-data";
+import { useProviderBookings } from "@/lib/provider-bookings";
 
 export default function ProviderDashboardPage() {
+  const bookings = useProviderBookings();
   const pending = bookings.filter((booking) => booking.status === "Pending");
   const completed = bookings.filter((booking) => booking.status === "Completed");
   const earnings = completed.reduce((total, booking) => total + booking.price, 0);

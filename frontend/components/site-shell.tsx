@@ -10,6 +10,9 @@ export function Navbar() {
           Sahayak
         </Link>
         <div className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
+          <Link href="/about" className="hover:text-sky-700">
+            About
+          </Link>
           <Link href="/services" className="hover:text-sky-700">
             Services
           </Link>
@@ -30,6 +33,7 @@ export function Navbar() {
           </summary>
           <div className="absolute left-4 right-4 top-16 rounded-lg border border-slate-200 bg-white p-4 shadow-lg">
             <div className="grid gap-3 text-sm font-medium text-slate-700">
+              <Link href="/about">About</Link>
               <Link href="/services">Services</Link>
               <Link href="/#how-it-works">How it works</Link>
               <Link href="/login">Login</Link>
@@ -44,18 +48,23 @@ export function Navbar() {
 }
 
 export function Footer() {
-  const links = ["About", "Services", "Help", "Contact", "Terms", "Privacy"];
+  const links = [
+    { label: "Help", href: "/help" },
+    { label: "Terms", href: "/terms" },
+    
+    
+  ];
 
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-slate-600 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <p className="font-semibold text-slate-950">Sahayak</p>
           <div className="flex flex-wrap gap-4">
             {links.map((link) => (
-              <a key={link} href="#" className="hover:text-sky-700">
-                {link}
-              </a>
+              <Link key={link.href} href={link.href} className="hover:text-sky-700">
+                {link.label}
+              </Link>
             ))}
           </div>
         </div>

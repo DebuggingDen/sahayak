@@ -14,9 +14,9 @@ const providerLinks = [
   ["Overview", "/provider"],
   ["My Services", "/provider/services"],
   ["Bookings", "/provider/bookings"],
-  ["Earnings", "#"],
-  ["Profile", "#"],
-  ["Settings", "#"],
+  ["Earnings", "/provider/earnings"],
+  ["Profile", "/provider/profile"],
+  ["Settings", "/provider/settings"],
   ["Logout", "/login"],
 ];
 
