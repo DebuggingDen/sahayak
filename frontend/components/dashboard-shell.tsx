@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { useAuth } from "@/lib/auth-context";
 
 const customerLinks = [
   ["Dashboard", "/dashboard"],
@@ -7,17 +11,15 @@ const customerLinks = [
   ["Browse Services", "/services"],
   ["Profile", "#"],
   ["Settings", "#"],
-  ["Logout", "/login"],
 ];
 
 const providerLinks = [
   ["Overview", "/provider"],
   ["My Services", "/provider/services"],
   ["Bookings", "/provider/bookings"],
-  ["Earnings", "/provider/earnings"],
-  ["Profile", "/provider/profile"],
-  ["Settings", "/provider/settings"],
-  ["Logout", "/login"],
+  ["Earnings", "#"],
+  ["Profile", "#"],
+  ["Settings", "#"],
 ];
 
 export function DashboardShell({
@@ -29,7 +31,15 @@ export function DashboardShell({
   title: string;
   mode?: "customer" | "provider";
 }) {
+  const { logout } = useAuth();
+  const router = useRouter();
   const links = mode === "provider" ? providerLinks : customerLinks;
+
+  function handleLogout() {
+    logout();
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -58,6 +68,13 @@ export function DashboardShell({
                 {label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-md px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+            >
+              Logout
+            </button>
           </nav>
         </aside>
         <main>

@@ -6,8 +6,9 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { UserRole } from '../models';
+import { DbProviders } from './db.providers';
 
-@Entity('users')
+@Entity(DbProviders.USERS)
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
