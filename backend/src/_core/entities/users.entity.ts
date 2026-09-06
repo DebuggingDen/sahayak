@@ -8,7 +8,7 @@ import {
 import { UserRole } from '../models';
 import { DbProviders } from './db.providers';
 
-@Entity(DbProviders.PROVIDERS)
+@Entity(DbProviders.USERS)
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;

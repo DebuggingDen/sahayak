@@ -1,8 +1,21 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui";
+import { useAuth } from "@/lib/auth-context";
 
 export function Navbar() {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+
+  function handleLogout() {
+    logout();
+    router.push("/");
+    router.refresh();
+  }
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
@@ -16,12 +29,28 @@ export function Navbar() {
           <Link href="/#how-it-works" className="hover:text-sky-700">
             How it works
           </Link>
-          <Link href="/login" className="hover:text-sky-700">
-            Login
-          </Link>
-          <Link href="/register" className="hover:text-sky-700">
-            Sign Up
-          </Link>
+          {loading ? null : user ? (
+            <>
+              <Link
+                href={user.role === "PROVIDER" ? "/provider" : "/dashboard"}
+                className="rounded-md bg-slate-100 px-3 py-1.5 font-semibold text-slate-900 hover:bg-slate-200"
+              >
+                {user.name}
+              </Link>
+              <button type="button" onClick={handleLogout} className="hover:text-sky-700">
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="hover:text-sky-700">
+                Login
+              </Link>
+              <Link href="/register" className="hover:text-sky-700">
+                Sign Up
+              </Link>
+            </>
+          )}
           <ButtonLink href="/services">Book a Service</ButtonLink>
         </div>
         <details className="md:hidden">
@@ -32,8 +61,28 @@ export function Navbar() {
             <div className="grid gap-3 text-sm font-medium text-slate-700">
               <Link href="/services">Services</Link>
               <Link href="/#how-it-works">How it works</Link>
-              <Link href="/login">Login</Link>
-              <Link href="/register">Sign Up</Link>
+              {loading ? null : user ? (
+                <>
+                  <Link
+                    href={user.role === "PROVIDER" ? "/provider" : "/dashboard"}
+                    className="font-semibold text-slate-950"
+                  >
+                    {user.name}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="text-left hover:text-sky-700"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login">Login</Link>
+                  <Link href="/register">Sign Up</Link>
+                </>
+              )}
               <ButtonLink href="/services">Book a Service</ButtonLink>
             </div>
           </div>
