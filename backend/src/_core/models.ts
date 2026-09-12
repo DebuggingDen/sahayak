@@ -16,3 +16,16 @@ export interface JwtPayload {
 export interface AuthRequest extends Request {
   user: Omit<User, 'password'>;
 }
+
+export enum BookingStatus {
+  PENDING = 1,
+  CONFIRMED = 2,
+  CANCELLED = 3,
+  COMPLETED = 4,
+}
+
+export enum PaymentStatus {
+  PENDING = 1,
+  SUCCESS = 2,
+  FAILED = 3,
+}

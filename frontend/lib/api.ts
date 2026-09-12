@@ -17,7 +17,30 @@ export interface RegisterPayload {
   role?: UserRole;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+export interface Service {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  duration: number;
+  status: boolean;
+  createdAt: string;
+  updatedAt: string;
+  provider?: {
+    user?: {
+      name?: string;
+    };
+  };
+}
+
+export interface ServicePayload {
+  name: string;
+  description: string;
+  price: number;
+  duration: number;
+}
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 export class ApiError extends Error {
   status: number;
@@ -92,5 +115,31 @@ export const authApi = {
 
   me(token: string) {
     return apiFetch<User>("/auth/me", { token });
+  },
+};
+
+export const servicesApi = {
+  list() {
+    return apiFetch<Service[]>('/services');
+  },
+
+  get(id: string) {
+    return apiFetch<Service>(`/services/${id}`);
+  },
+
+  create(payload: ServicePayload, token: string) {
+    return apiFetch<Service>('/services', {
+      method: 'POST',
+      body: payload,
+      token,
+    });
+  },
+
+  update(id: string, payload: ServicePayload, token: string) {
+    return apiFetch<Service>(`/services/${id}`, {
+      method: 'PATCH',
+      body: payload,
+      token,
+    });
   },
 };

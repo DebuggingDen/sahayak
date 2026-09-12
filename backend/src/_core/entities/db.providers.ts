@@ -1,4 +1,6 @@
 export enum DbProviders {
   USERS = 'users',
-  PROVIDERS = 'providers'
+  PROVIDERS = 'providers',
+  SERVICES = 'services',
+  AVAILABILITIES = 'availabilities'
 }

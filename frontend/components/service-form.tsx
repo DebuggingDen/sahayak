@@ -1,48 +1,96 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { FormField, inputClass } from "@/components/ui";
-import { categories, type Service } from "@/lib/mock-data";
+import { getStoredToken } from "@/lib/auth-context";
+import { servicesApi, type Service, type ServicePayload } from "@/lib/api";
 
 export function ServiceForm({ service }: { service?: Service }) {
+  const router = useRouter();
+  const [name, setName] = useState(service?.name ?? "");
+  const [description, setDescription] = useState(service?.description ?? "");
+  const [price, setPrice] = useState(service ? String(service.price) : "");
+  const [duration, setDuration] = useState(service ? String(service.duration) : "");
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    const numericPrice = Number(price);
+    const numericDuration = Number(duration);
+    if (!name.trim() || !description.trim()) {
+      setError("Service name and description are required.");
+      return;
+    }
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      setError("Price must be greater than 0.");
+      return;
+    }
+    if (!Number.isInteger(numericDuration) || numericDuration < 1) {
+      setError("Duration must be a whole number of minutes.");
+      return;
+    }
+
+    const token = getStoredToken();
+    if (!token) {
+      setError("Your session has expired. Please log in again.");
+      return;
+    }
+
+    const payload: ServicePayload = {
+      name: name.trim(),
+      description: description.trim(),
+      price: numericPrice,
+      duration: numericDuration,
+    };
+
+    setSubmitting(true);
+    try {
+      if (service) {
+        await servicesApi.update(service.id, payload, token);
+        setSuccess("Service updated successfully.");
+      } else {
+        await servicesApi.create(payload, token);
+        setSuccess("Service created successfully.");
+        setName("");
+        setDescription("");
+        setPrice("");
+        setDuration("");
+      }
+      window.setTimeout(() => router.push("/provider/services"), 700);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to save service.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
-    <form className="grid gap-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField label="Service name">
-          <input className={inputClass} defaultValue={service?.name} placeholder="Home Deep Cleaning" required />
-        </FormField>
-        <FormField label="Category">
-          <select className={inputClass} defaultValue={service?.category ?? ""} required>
-            <option value="">Select category</option>
-            {categories.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
-          </select>
-        </FormField>
-      </div>
+    <form className="grid gap-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm" onSubmit={handleSubmit}>
+      {error ? <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {success ? <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{success}</p> : null}
+      <FormField label="Service name">
+        <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} placeholder="Home Deep Cleaning" required />
+      </FormField>
       <FormField label="Description">
-        <textarea className={`${inputClass} min-h-28`} defaultValue={service?.description} placeholder="Describe what customers will receive" required />
+        <textarea className={`${inputClass} min-h-28`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what customers will receive" required />
       </FormField>
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2">
         <FormField label="Price">
-          <input className={inputClass} defaultValue={service?.price} type="number" min="0" required />
+          <input className={inputClass} value={price} onChange={(event) => setPrice(event.target.value)} type="number" min="0.01" step="0.01" placeholder="499" required />
         </FormField>
-        <FormField label="Duration">
-          <input className={inputClass} defaultValue={service?.duration} placeholder="90 minutes" required />
-        </FormField>
-        <FormField label="Location/service area">
-          <input className={inputClass} defaultValue={service?.location} placeholder="Indore" required />
+        <FormField label="Duration (minutes)">
+          <input className={inputClass} value={duration} onChange={(event) => setDuration(event.target.value)} type="number" min="1" step="1" placeholder="90" required />
         </FormField>
       </div>
-      <FormField label="Images" hint="UI placeholder only; upload integration can be added later.">
-        <input className={inputClass} type="file" multiple />
-      </FormField>
-      <FormField label="Availability">
-        <textarea className={`${inputClass} min-h-24`} defaultValue={service?.availability.join("\n")} placeholder="Monday 10 AM - 6 PM" required />
-      </FormField>
       <div className="flex flex-wrap gap-3">
-        <button className="min-h-11 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" type="button">
-          Save Draft
-        </button>
-        <button className="min-h-11 rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700" type="submit">
-          Publish Service
+        <button className="min-h-11 rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={submitting}>
+          {submitting ? "Saving..." : service ? "Update Service" : "Create Service"}
         </button>
       </div>
     </form>
