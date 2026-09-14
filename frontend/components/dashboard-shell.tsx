@@ -16,6 +16,7 @@ const customerLinks = [
 const providerLinks = [
   ["Overview", "/provider"],
   ["My Services", "/provider/services"],
+  ["Availability", "/provider/availability"],
   ["Bookings", "/provider/bookings"],
   ["Earnings", "#"],
   ["Profile", "#"],

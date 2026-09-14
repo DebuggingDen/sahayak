@@ -1,12 +1,28 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ButtonLink, EmptyState, StatusBadge } from "@/components/ui";
-import { bookings } from "@/lib/mock-data";
+import { bookingStatusLabel, bookingStatuses, bookingsApi, type Booking } from "@/lib/api";
 
 export default function DashboardPage() {
-  const upcoming = bookings.filter((booking) => booking.status === "Upcoming" || booking.status === "Pending");
-  const completed = bookings.filter((booking) => booking.status === "Completed");
-  const cancelled = bookings.filter((booking) => booking.status === "Cancelled");
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    bookingsApi.mine()
+      .then((items) => { if (!cancelled) setBookings(items); })
+      .catch((requestError) => { if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Unable to load bookings."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const upcoming = bookings.filter((booking) => booking.status === bookingStatuses.PENDING || booking.status === bookingStatuses.CONFIRMED);
+  const completed = bookings.filter((booking) => booking.status === bookingStatuses.COMPLETED);
+  const cancelled = bookings.filter((booking) => booking.status === bookingStatuses.CANCELLED);
 
   return (
     <DashboardShell title="Customer dashboard">
@@ -28,16 +44,18 @@ export default function DashboardPage() {
           <h2 className="text-xl font-semibold text-slate-950">Upcoming bookings</h2>
           <ButtonLink href="/services" variant="secondary">Browse Services</ButtonLink>
         </div>
+        {loading ? <p className="mt-4 rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading bookings...</p> : null}
+        {error ? <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
         <div className="mt-4 grid gap-4">
           {upcoming.length ? (
             upcoming.map((booking) => (
               <Link key={booking.id} href={`/dashboard/bookings/${booking.id}`} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm hover:border-sky-200">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h3 className="font-semibold text-slate-950">{booking.service}</h3>
-                    <p className="mt-1 text-sm text-slate-600">{booking.provider} | {booking.date} at {booking.time}</p>
+                    <h3 className="font-semibold text-slate-950">{booking.service?.name ?? "Service"}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{booking.provider?.businessName ?? "Provider"} | {booking.bookingDate} at {booking.startTime.slice(0, 5)}</p>
                   </div>
-                  <StatusBadge status={booking.status} />
+                  <StatusBadge status={bookingStatusLabel(booking.status)} />
                 </div>
               </Link>
             ))
@@ -54,10 +72,10 @@ export default function DashboardPage() {
             <div key={booking.id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-slate-950">{booking.service}</p>
-                  <p className="mt-1 text-sm text-slate-600">{booking.date} at {booking.time}</p>
+                  <p className="font-semibold text-slate-950">{booking.service?.name ?? "Service"}</p>
+                  <p className="mt-1 text-sm text-slate-600">{booking.bookingDate} at {booking.startTime.slice(0, 5)}</p>
                 </div>
-                <StatusBadge status={booking.status} />
+                <StatusBadge status={bookingStatusLabel(booking.status)} />
               </div>
             </div>
           ))}

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ButtonLink, EmptyState, StatusBadge } from "@/components/ui";
 import { servicesApi, type Service } from "@/lib/api";
-import { formatPrice } from "@/lib/mock-data";
+import { formatPrice } from "@/lib/format";
 
 export default function ProviderServicesPage() {
   const [services, setServices] = useState<Service[]>([]);

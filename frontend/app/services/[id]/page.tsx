@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { ButtonLink } from "@/components/ui";
 import { servicesApi, type Service } from "@/lib/api";
-import { formatPrice } from "@/lib/mock-data";
+import { formatPrice } from "@/lib/format";
 
 export default function ServiceDetailsPage() {
   const { id } = useParams<{ id: string }>();

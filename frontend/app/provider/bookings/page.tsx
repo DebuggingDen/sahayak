@@ -1,39 +1,78 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { StatusBadge } from "@/components/ui";
-import { bookings, formatPrice } from "@/lib/mock-data";
+import { EmptyState, StatusBadge } from "@/components/ui";
+import { bookingStatusLabel, bookingStatuses, bookingsApi, type Booking } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
 
 export default function ProviderBookingsPage() {
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    bookingsApi.provider()
+      .then((items) => {
+        if (!cancelled) setBookings(items);
+      })
+      .catch((requestError) => {
+        if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Unable to load bookings.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function updateStatus(id: string, status: number) {
+    setUpdatingId(id);
+    setError(null);
+    try {
+      const updated = await bookingsApi.updateStatus(id, status);
+      setBookings((current) => current.map((booking) => booking.id === id ? { ...booking, ...updated } : booking));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to update booking.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   return (
     <DashboardShell title="Provider bookings" mode="provider">
-      <div className="grid gap-4">
+      {loading ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading bookings...</p> : null}
+      {error ? <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {!loading && !error && bookings.length === 0 ? <EmptyState title="No bookings yet." /> : null}
+      {!loading && bookings.length > 0 ? <div className="grid gap-4">
         {bookings.map((booking) => (
           <article key={booking.id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
             <div className="grid gap-4 lg:grid-cols-[1fr_1fr_1fr_110px] lg:items-start">
               <div>
                 <p className="text-sm text-slate-500">Customer</p>
-                <h2 className="mt-1 font-semibold text-slate-950">{booking.customer}</h2>
+                <h2 className="mt-1 font-semibold text-slate-950">{booking.customer?.name ?? "Customer"}</h2>
               </div>
               <div>
                 <p className="text-sm text-slate-500">Service</p>
-                <p className="mt-1 font-medium text-slate-950">{booking.service}</p>
-                <p className="mt-1 text-sm text-slate-600">{booking.date} at {booking.time}</p>
+                <p className="mt-1 font-medium text-slate-950">{booking.service?.name ?? "Service"}</p>
+                <p className="mt-1 text-sm text-slate-600">{booking.bookingDate} at {booking.startTime.slice(0, 5)}</p>
               </div>
               <div>
                 <p className="text-sm text-slate-500">Amount</p>
-                <p className="mt-1 font-semibold text-slate-950">{formatPrice(booking.price)}</p>
+                <p className="mt-1 font-semibold text-slate-950">{formatPrice(Number(booking.service?.price ?? 0))}</p>
               </div>
-              <StatusBadge status={booking.status} />
+              <StatusBadge status={bookingStatusLabel(booking.status)} />
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              {["Accept booking", "Reject booking", "Mark as completed", "View details"].map((action) => (
-                <button key={action} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-                  {action}
-                </button>
-              ))}
+              {booking.status === bookingStatuses.PENDING ? <><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CONFIRMED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Confirm booking</button><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CANCELLED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Cancel booking</button></> : null}
+              {booking.status === bookingStatuses.CONFIRMED ? <><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.COMPLETED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Mark as completed</button><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CANCELLED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Cancel booking</button></> : null}
             </div>
           </article>
         ))}
-      </div>
+      </div> : null}
     </DashboardShell>
   );
 }
