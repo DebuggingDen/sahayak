@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { ButtonLink, StatusBadge } from "@/components/ui";
+import { ButtonLink, ConfirmButton, StatusBadge } from "@/components/ui";
 import { bookingStatusLabel, bookingStatuses, bookingsApi, paymentsApi, type Booking } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
@@ -66,6 +66,16 @@ export default function BookingDetailsPage() {
         name: "Sahayak",
         description: booking?.service?.name ?? "Service booking",
         order_id: order.orderId,
+        modal: {
+          ondismiss: () => {
+            setWorking(false);
+            setPaymentMessage("Payment was cancelled. You can try again.");
+          },
+        },
+        'payment.failed': (response: { error?: { description?: string } }) => {
+          setWorking(false);
+          setError(response.error?.description ?? "Payment failed. Please try again.");
+        },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             const result = await paymentsApi.verify({ razorpayOrderId: response.razorpay_order_id, razorpayPaymentId: response.razorpay_payment_id, razorpaySignature: response.razorpay_signature });
@@ -111,7 +121,7 @@ export default function BookingDetailsPage() {
         <aside className="h-fit rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-950">Actions</h2>
           <div className="mt-4 grid gap-3">
-            {booking.status === bookingStatuses.PENDING || booking.status === bookingStatuses.CONFIRMED ? <button disabled={working} onClick={() => void cancelBooking()} className="min-h-11 rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">{working ? "Updating..." : "Cancel Booking"}</button> : null}
+            {booking.status === bookingStatuses.PENDING || booking.status === bookingStatuses.CONFIRMED ? <ConfirmButton disabled={working} onConfirm={() => void cancelBooking()} message="Cancel this booking?" className="min-h-11 rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">{working ? "Updating..." : "Cancel Booking"}</ConfirmButton> : null}
             {booking.status === bookingStatuses.PENDING || booking.status === bookingStatuses.CONFIRMED ? <button disabled={working} onClick={() => void payBooking()} className="min-h-11 rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60">Pay securely</button> : null}
             <Link href="/services" className="min-h-11 rounded-md border border-slate-200 px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50">Browse services</Link>
             <ButtonLink href="/dashboard/bookings" variant="secondary">Back to bookings</ButtonLink>

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Service } from "@/lib/api";
+import type { Service, ServiceStatusLabel } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
-type Status = "Upcoming" | "Pending" | "Confirmed" | "Completed" | "Cancelled" | "Unknown" | "Active" | "Draft" | "Paused";
+type Status = "Upcoming" | "Pending" | "Confirmed" | "Completed" | "Cancelled" | "Unknown" | ServiceStatusLabel;
 
 export function ButtonLink({
   href,
@@ -131,6 +131,50 @@ export function EmptyState({
         </div>
       ) : null}
     </div>
+  );
+}
+
+export function RetryMessage({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="rounded-md border border-red-200 bg-red-50 px-3 py-3 text-sm text-red-700">
+      <p>{message}</p>
+      <button type="button" onClick={onRetry} className="mt-2 font-semibold text-red-800 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function ConfirmButton({
+  children,
+  message,
+  onConfirm,
+  className,
+  disabled = false,
+}: {
+  children: ReactNode;
+  message: string;
+  onConfirm: () => void;
+  className: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className={className}
+      onClick={() => {
+        if (window.confirm(message)) onConfirm();
+      }}
+    >
+      {children}
+    </button>
   );
 }
 

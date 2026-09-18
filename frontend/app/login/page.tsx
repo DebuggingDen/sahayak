@@ -22,7 +22,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(email, password, remember);
-      router.push(user.role === "PROVIDER" ? "/provider" : "/dashboard");
+      router.push(user.role === "PROVIDER" ? "/provider/profile" : "/dashboard");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed. Please try again.");
@@ -50,6 +50,7 @@ export default function LoginPage() {
               <input
                 className={inputClass}
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -60,6 +61,7 @@ export default function LoginPage() {
               <input
                 className={inputClass}
                 type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -77,7 +79,7 @@ export default function LoginPage() {
                 />
                 Remember me
               </label>
-              <a href="#" className="font-semibold text-sky-700">Forgot password?</a>
+              <span className="text-slate-500" title="Password recovery is not available yet">Forgot password?</span>
             </div>
             <button
               className="min-h-11 rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"

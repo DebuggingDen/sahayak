@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { EmptyState, StatusBadge } from "@/components/ui";
+import { ConfirmButton, EmptyState, RetryMessage, StatusBadge } from "@/components/ui";
 import { bookingStatusLabel, bookingStatuses, bookingsApi, type Booking } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
@@ -12,18 +12,18 @@ export default function ProviderBookingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
+  function loadBookings() {
+    setLoading(true);
+    setError(null);
+    bookingsApi.provider()
+      .then(setBookings)
+      .catch((requestError) => setError(requestError instanceof Error ? requestError.message : "Unable to load bookings."))
+      .finally(() => setLoading(false));
+  }
+
   useEffect(() => {
     let cancelled = false;
-    bookingsApi.provider()
-      .then((items) => {
-        if (!cancelled) setBookings(items);
-      })
-      .catch((requestError) => {
-        if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Unable to load bookings.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    bookingsApi.provider().then((items) => { if (!cancelled) setBookings(items); }).catch((requestError) => { if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Unable to load bookings."); }).finally(() => { if (!cancelled) setLoading(false); });
     return () => {
       cancelled = true;
     };
@@ -45,7 +45,7 @@ export default function ProviderBookingsPage() {
   return (
     <DashboardShell title="Provider bookings" mode="provider">
       {loading ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading bookings...</p> : null}
-      {error ? <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <div className="mb-4"><RetryMessage message={error} onRetry={loadBookings} /></div> : null}
       {!loading && !error && bookings.length === 0 ? <EmptyState title="No bookings yet." /> : null}
       {!loading && bookings.length > 0 ? <div className="grid gap-4">
         {bookings.map((booking) => (
@@ -67,8 +67,8 @@ export default function ProviderBookingsPage() {
               <StatusBadge status={bookingStatusLabel(booking.status)} />
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              {booking.status === bookingStatuses.PENDING ? <><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CONFIRMED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Confirm booking</button><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CANCELLED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Cancel booking</button></> : null}
-              {booking.status === bookingStatuses.CONFIRMED ? <><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.COMPLETED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Mark as completed</button><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CANCELLED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Cancel booking</button></> : null}
+              {booking.status === bookingStatuses.PENDING ? <><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.CONFIRMED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Confirm booking</button><ConfirmButton disabled={updatingId === booking.id} onConfirm={() => void updateStatus(booking.id, bookingStatuses.CANCELLED)} message="Cancel this booking?" className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Cancel booking</ConfirmButton></> : null}
+              {booking.status === bookingStatuses.CONFIRMED ? <><button disabled={updatingId === booking.id} onClick={() => void updateStatus(booking.id, bookingStatuses.COMPLETED)} className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Mark as completed</button><ConfirmButton disabled={updatingId === booking.id} onConfirm={() => void updateStatus(booking.id, bookingStatuses.CANCELLED)} message="Cancel this booking?" className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Cancel booking</ConfirmButton></> : null}
             </div>
           </article>
         ))}

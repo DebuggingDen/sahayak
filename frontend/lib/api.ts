@@ -64,6 +64,7 @@ export const bookingStatuses = {
 } as const;
 
 export type BookingStatusLabel = "Pending" | "Confirmed" | "Cancelled" | "Completed" | "Unknown";
+export type ServiceStatusLabel = "Active" | "Paused";
 
 export function bookingStatusLabel(status: number): BookingStatusLabel {
   return {
@@ -103,6 +104,13 @@ export interface ServicePayload {
   description: string;
   price: number;
   duration: number;
+}
+
+export interface ProviderPayload {
+  businessName: string;
+  description: string;
+  phone: string;
+  address: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
@@ -243,8 +251,16 @@ export const servicesApi = {
 };
 
 export const providersApi = {
+  create(payload: ProviderPayload) {
+    return apiFetch<Provider>('/providers', { method: 'POST', body: payload });
+  },
+
   me() {
     return apiFetch<Provider>('/providers/me');
+  },
+
+  update(payload: Partial<ProviderPayload>) {
+    return apiFetch<Provider>('/providers/me', { method: 'PATCH', body: payload });
   },
 };
 

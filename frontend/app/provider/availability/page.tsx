@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { EmptyState, FormField, inputClass } from "@/components/ui";
+import { ConfirmButton, EmptyState, FormField, inputClass, RetryMessage } from "@/components/ui";
 import { availabilityApi, providersApi, type Availability } from "@/lib/api";
 
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -54,6 +54,9 @@ export default function ProviderAvailabilityPage() {
     setError(null);
     try {
       const payload = { dayOfWeek: Number(dayOfWeek), startTime, endTime };
+      if (endTime <= startTime) {
+        throw new Error("End time must be after start time.");
+      }
       if (editingId) {
         await availabilityApi.update(editingId, payload);
       } else {
@@ -107,10 +110,10 @@ export default function ProviderAvailabilityPage() {
           {editingId ? <button type="button" className="text-sm font-semibold text-slate-600" onClick={() => setEditingId(null)}>Cancel edit</button> : null}
         </form>
         <section>
-          {error ? <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          {error ? <div className="mb-4"><RetryMessage message={error} onRetry={loadAvailability} /></div> : null}
           {loading ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading availability...</p> : null}
           {!loading && availability.length === 0 ? <EmptyState title="No availability added yet." /> : null}
-          {!loading && availability.length > 0 ? <div className="grid gap-3">{availability.map((item) => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div><p className="font-semibold text-slate-950">{days[item.dayOfWeek]}</p><p className="text-sm text-slate-600">{item.startTime.slice(0, 5)} to {item.endTime.slice(0, 5)}</p></div><div className="flex gap-3"><button type="button" className="text-sm font-semibold text-sky-700" onClick={() => edit(item)}>Edit</button><button type="button" className="text-sm font-semibold text-red-700" onClick={() => void remove(item.id)}>Deactivate</button></div></article>)}</div> : null}
+          {!loading && availability.length > 0 ? <div className="grid gap-3">{availability.map((item) => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div><p className="font-semibold text-slate-950">{days[item.dayOfWeek]}</p><p className="text-sm text-slate-600">{item.startTime.slice(0, 5)} to {item.endTime.slice(0, 5)}</p></div><div className="flex gap-3"><button type="button" className="text-sm font-semibold text-sky-700" onClick={() => edit(item)}>Edit</button><ConfirmButton onConfirm={() => void remove(item.id)} message="Deactivate this availability?" className="text-sm font-semibold text-red-700">Deactivate</ConfirmButton></div></article>)}</div> : null}
         </section>
       </div>
     </DashboardShell>

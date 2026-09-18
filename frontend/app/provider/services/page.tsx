@@ -3,18 +3,23 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { ButtonLink, EmptyState, StatusBadge } from "@/components/ui";
-import { servicesApi, type Service } from "@/lib/api";
+import { ButtonLink, EmptyState, RetryMessage, StatusBadge } from "@/components/ui";
+import { providersApi, servicesApi, type Service } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
 export default function ProviderServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [ownershipKnown, setOwnershipKnown] = useState(false);
 
   useEffect(() => {
-    servicesApi.list()
-      .then(setServices)
+    Promise.all([providersApi.me(), servicesApi.list()])
+      .then(([provider, loadedServices]) => {
+        const hasOwnershipData = loadedServices.every((service) => Boolean(service.provider?.id));
+        setOwnershipKnown(hasOwnershipData);
+        setServices(hasOwnershipData ? loadedServices.filter((service) => service.provider?.id === provider.id) : []);
+      })
       .catch((requestError) => {
         setError(requestError instanceof Error ? requestError.message : "Unable to load services.");
       })
@@ -26,9 +31,10 @@ export default function ProviderServicesPage() {
       <div className="mb-5 flex justify-end">
         <ButtonLink href="/provider/services/new">+ Add Service</ButtonLink>
       </div>
-      {error ? <p className="mb-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <div className="mb-5"><RetryMessage message={error} onRetry={() => window.location.reload()} /></div> : null}
       {loading ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading services...</p> : null}
-      {!loading && !error && services.length === 0 ? <EmptyState title="No active services found." action={{ href: "/provider/services/new", label: "Add your first service" }} /> : null}
+      {!loading && !error && !ownershipKnown ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-800">The service list does not include ownership information, so unrelated services are hidden. You can still create a new service.</p> : null}
+      {!loading && !error && ownershipKnown && services.length === 0 ? <EmptyState title="No active services found." action={{ href: "/provider/services/new", label: "Add your first service" }} /> : null}
       {!loading && !error && services.length > 0 ? (
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="hidden grid-cols-[1.3fr_1fr_1fr_100px_120px_130px] gap-4 border-b border-slate-200 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-600 lg:grid">

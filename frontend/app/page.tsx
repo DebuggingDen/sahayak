@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
-import { ButtonLink, SectionHeader, ServiceCard } from "@/components/ui";
+import { SectionHeader, ServiceCard } from "@/components/ui";
 import { servicesApi, type Service } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
@@ -19,7 +20,9 @@ const categories = [
 ];
 
 export default function Home() {
+  const router = useRouter();
   const [services, setServices] = useState<Service[]>([]);
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,12 +45,11 @@ export default function Home() {
               Find trusted professionals for your everyday needs.
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
-              Compare verified providers, transparent pricing, and real availability in one simple booking flow.
+              Compare active services and transparent pricing in one simple booking flow.
             </p>
-            <form className="mt-8 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_auto]">
-              <input className="min-h-12 rounded-md border border-slate-300 px-3 text-sm" placeholder="Search services" aria-label="Search services" />
-              <input className="min-h-12 rounded-md border border-slate-300 px-3 text-sm" placeholder="Location" aria-label="Location" />
-              <ButtonLink href="/services">Search</ButtonLink>
+            <form onSubmit={(event) => { event.preventDefault(); router.push(query.trim() ? `/services?query=${encodeURIComponent(query.trim())}` : "/services"); }} className="mt-8 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_auto]">
+              <input className="min-h-12 rounded-md border border-slate-300 px-3 text-sm" placeholder="Search services" aria-label="Search services" value={query} onChange={(event) => setQuery(event.target.value)} />
+              <button type="submit" className="min-h-12 rounded-md bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700">Search</button>
             </form>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">

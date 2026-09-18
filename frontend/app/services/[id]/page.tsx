@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, RetryMessage } from "@/components/ui";
 import { servicesApi, type Service } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
@@ -14,7 +14,9 @@ export default function ServiceDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  function loadService() {
+    setLoading(true);
+    setError(null);
     servicesApi.get(id)
       .then((loadedService) => {
         if (!loadedService) {
@@ -27,6 +29,19 @@ export default function ServiceDetailsPage() {
         setError(requestError instanceof Error ? requestError.message : "Unable to load service.");
       })
       .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    servicesApi.get(id)
+      .then((loadedService) => {
+        if (!loadedService) {
+          setError("Service not found.");
+          return;
+        }
+        setService(loadedService);
+      })
+      .catch((requestError) => setError(requestError instanceof Error ? requestError.message : "Unable to load service."))
+      .finally(() => setLoading(false));
   }, [id]);
 
   return (
@@ -36,7 +51,7 @@ export default function ServiceDetailsPage() {
           Back to services
         </Link>
         {loading ? <p className="mt-6 rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading service...</p> : null}
-        {error ? <p className="mt-6 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {error ? <div className="mt-6"><RetryMessage message={error} onRetry={loadService} /></div> : null}
         {!loading && !error && service ? (
           <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_360px]">
             <div>

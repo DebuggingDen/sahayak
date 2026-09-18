@@ -9,18 +9,14 @@ const customerLinks = [
   ["Dashboard", "/dashboard"],
   ["My Bookings", "/dashboard/bookings"],
   ["Browse Services", "/services"],
-  ["Profile", "#"],
-  ["Settings", "#"],
 ];
 
 const providerLinks = [
   ["Overview", "/provider"],
+  ["Profile", "/provider/profile"],
   ["My Services", "/provider/services"],
   ["Availability", "/provider/availability"],
   ["Bookings", "/provider/bookings"],
-  ["Earnings", "#"],
-  ["Profile", "#"],
-  ["Settings", "#"],
 ];
 
 export function DashboardShell({
