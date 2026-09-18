@@ -97,27 +97,20 @@ export function Navbar() {
 }
 
 export function Footer() {
-  const links = [
-    { label: "Help", href: "/help" },
-    { label: "Terms", href: "/terms" },
-    
-    
-  ];
-
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-slate-600 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-4">
           <p className="font-semibold text-slate-950">Sahayak</p>
           <div className="flex flex-wrap gap-4">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-sky-700">
-                {link.label}
-              </Link>
-            ))}
+            <Link href="/services" className="hover:text-sky-700">Services</Link>
+            <span className="text-slate-400" title="This page is not available yet">Help</span>
+            <span className="text-slate-400" title="This page is not available yet">Contact</span>
+            <span className="text-slate-400" title="This page is not available yet">Terms</span>
+            <span className="text-slate-400" title="This page is not available yet">Privacy</span>
           </div>
         </div>
-        <p>Professional service booking UI. Backend integration can be connected when APIs are ready.</p>
+        <p>Book local services with verified professionals.</p>
       </div>
     </footer>
   );

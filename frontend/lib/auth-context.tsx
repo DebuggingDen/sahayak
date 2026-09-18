@@ -12,6 +12,14 @@ import { authApi, type User } from "@/lib/api";
 
 const TOKEN_KEY = "sahayak_token";
 
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
 interface RegisterInput {
   name: string;
   email: string;
@@ -49,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     (async () => {
       await Promise.resolve();
-      const token = window.localStorage.getItem(TOKEN_KEY);
+      const token = getStoredToken();
 
       if (token) {
         try {

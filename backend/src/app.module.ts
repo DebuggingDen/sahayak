@@ -5,6 +5,11 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ProvidersModule } from './modules/providers/providers.module';
+import { ServicesModule } from './modules/services/services.module';
+import { AvailabilityModule } from './modules/availability/availability.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
@@ -20,7 +25,12 @@ import { AuthModule } from './modules/auth/auth.module';
     }),
 
     UsersModule,
-    AuthModule
+    AuthModule,
+    ProvidersModule,
+    ServicesModule,
+    AvailabilityModule,
+    BookingsModule,
+    PaymentsModule
   ],
 
   controllers: [AppController],
