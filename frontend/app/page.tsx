@@ -1,9 +1,40 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
-import { ButtonLink, SectionHeader, ServiceCard } from "@/components/ui";
-import { categories, services } from "@/lib/mock-data";
+import { SectionHeader, ServiceCard } from "@/components/ui";
+import { servicesApi, type Service } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+
+const categories = [
+  "Cleaning",
+  "Plumbing",
+  "Electrical",
+  "AC Repair",
+  "Painting",
+  "Appliance Repair",
+  "Home Maintenance",
+  "Other Services",
+];
 
 export default function Home() {
+  const router = useRouter();
+  const [services, setServices] = useState<Service[]>([]);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    servicesApi.list()
+      .then((items) => { if (!cancelled) setServices(items); })
+      .catch((requestError) => { if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Unable to load services."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
   return (
     <SiteShell>
       <section className="bg-white">
@@ -14,23 +45,25 @@ export default function Home() {
               Find trusted professionals for your everyday needs.
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
-              Compare verified providers, transparent pricing, and real availability in one simple booking flow.
+              Compare active services and transparent pricing in one simple booking flow.
             </p>
-            <form className="mt-8 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_auto]">
-              <input className="min-h-12 rounded-md border border-slate-300 px-3 text-sm" placeholder="Search services" aria-label="Search services" />
-              <input className="min-h-12 rounded-md border border-slate-300 px-3 text-sm" placeholder="Location" aria-label="Location" />
-              <ButtonLink href="/services">Search</ButtonLink>
+            <form onSubmit={(event) => { event.preventDefault(); router.push(query.trim() ? `/services?query=${encodeURIComponent(query.trim())}` : "/services"); }} className="mt-8 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_auto]">
+              <input className="min-h-12 rounded-md border border-slate-300 px-3 text-sm" placeholder="Search services" aria-label="Search services" value={query} onChange={(event) => setQuery(event.target.value)} />
+              <button type="submit" className="min-h-12 rounded-md bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700">Search</button>
             </form>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
             <div className="grid gap-4">
-              {services.slice(0, 3).map((service) => (
+              {loading ? <p className="p-4 text-sm text-slate-600">Loading services...</p> : null}
+              {error ? <p className="p-4 text-sm text-red-700">{error}</p> : null}
+              {!loading && !error && services.slice(0, 3).map((service) => (
                 <Link key={service.id} href={`/services/${service.id}`} className="rounded-lg border border-slate-200 bg-white p-4 transition hover:border-sky-200">
                   <p className="text-sm font-semibold text-slate-950">{service.name}</p>
-                  <p className="mt-1 text-sm text-slate-600">{service.provider} | {service.location}</p>
-                  <p className="mt-2 text-sm font-medium text-sky-700">Rating {service.rating} | From Rs. {service.price}</p>
+                  <p className="mt-1 text-sm text-slate-600">{service.provider?.businessName ?? service.provider?.user?.name ?? "Provider"}</p>
+                  <p className="mt-2 text-sm font-medium text-sky-700">From {formatPrice(Number(service.price))}</p>
                 </Link>
               ))}
+              {!loading && !error && services.length === 0 ? <p className="p-4 text-sm text-slate-600">No services available.</p> : null}
             </div>
           </div>
         </div>
@@ -66,7 +99,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeader title="Featured services" description="Realistic sample listings are used until backend service APIs are available." />
+        <SectionHeader title="Featured services" description="Explore services from verified local professionals." />
         <div className="mt-8 grid gap-5 lg:grid-cols-3">
           {services.slice(0, 3).map((service) => (
             <ServiceCard key={service.id} service={service} />

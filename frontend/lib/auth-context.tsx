@@ -12,7 +12,11 @@ import { authApi, type User } from "@/lib/api";
 
 const TOKEN_KEY = "sahayak_token";
 
-export function getStoredToken() {
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
   return window.localStorage.getItem(TOKEN_KEY);
 }
 

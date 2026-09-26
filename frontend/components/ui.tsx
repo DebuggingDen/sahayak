@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { BookingStatus, Service, ServiceStatus } from "@/lib/mock-data";
-import { formatPrice } from "@/lib/mock-data";
+import type { Service, ServiceStatusLabel } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+
+type Status = "Upcoming" | "Pending" | "Confirmed" | "Completed" | "Cancelled" | "Unknown" | ServiceStatusLabel;
 
 export function ButtonLink({
   href,
@@ -46,12 +48,14 @@ export function SectionHeader({
   );
 }
 
-export function StatusBadge({ status }: { status: BookingStatus | ServiceStatus }) {
+export function StatusBadge({ status }: { status: Status }) {
   const tone: Record<string, string> = {
     Upcoming: "bg-sky-100 text-sky-800",
     Pending: "bg-amber-100 text-amber-800",
+    Confirmed: "bg-sky-100 text-sky-800",
     Completed: "bg-emerald-100 text-emerald-800",
     Cancelled: "bg-slate-200 text-slate-700",
+    Unknown: "bg-slate-200 text-slate-700",
     Active: "bg-emerald-100 text-emerald-800",
     Draft: "bg-slate-200 text-slate-700",
     Paused: "bg-amber-100 text-amber-800",
@@ -65,7 +69,7 @@ export function StatusBadge({ status }: { status: BookingStatus | ServiceStatus 
 }
 
 export function ServiceMark({ service, size = "md" }: { service: Service; size?: "md" | "lg" }) {
-  const initials = service.category
+  const initials = service.name
     .split(" ")
     .map((word) => word[0])
     .join("")
@@ -73,7 +77,7 @@ export function ServiceMark({ service, size = "md" }: { service: Service; size?:
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-lg ${service.accent} ${
+      className={`flex shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-800 ${
         size === "lg" ? "h-24 w-full text-2xl" : "h-14 w-14 text-base"
       } font-bold`}
       aria-hidden="true"
@@ -89,17 +93,17 @@ export function ServiceCard({ service }: { service: Service }) {
       <div className="flex gap-4">
         <ServiceMark service={service} />
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase text-slate-500">{service.category}</p>
+          <p className="text-xs font-semibold uppercase text-slate-500">Service</p>
           <h3 className="mt-1 text-lg font-semibold text-slate-950">{service.name}</h3>
-          <p className="mt-1 text-sm text-slate-600">{service.provider}</p>
+            <p className="mt-1 text-sm text-slate-600">{service.provider?.businessName ?? service.provider?.user?.name ?? "Provider"}</p>
         </div>
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{service.description}</p>
       <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-600">
-        <span>Rating {service.rating} ({service.reviews})</span>
-        <span>{service.location}</span>
+        <span>{service.duration} minutes</span>
+        <span>{service.status ? "Active" : "Paused"}</span>
         <span className="font-semibold text-slate-950">From {formatPrice(service.price)}</span>
-        <span>{service.duration}</span>
+        <span />
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <ButtonLink href={`/services/${service.id}`} variant="secondary">
@@ -127,6 +131,50 @@ export function EmptyState({
         </div>
       ) : null}
     </div>
+  );
+}
+
+export function RetryMessage({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="rounded-md border border-red-200 bg-red-50 px-3 py-3 text-sm text-red-700">
+      <p>{message}</p>
+      <button type="button" onClick={onRetry} className="mt-2 font-semibold text-red-800 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function ConfirmButton({
+  children,
+  message,
+  onConfirm,
+  className,
+  disabled = false,
+}: {
+  children: ReactNode;
+  message: string;
+  onConfirm: () => void;
+  className: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className={className}
+      onClick={() => {
+        if (window.confirm(message)) onConfirm();
+      }}
+    >
+      {children}
+    </button>
   );
 }
 

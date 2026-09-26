@@ -30,7 +30,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const user = await register({ name, email, password, role });
-      router.push(user.role === "PROVIDER" ? "/provider" : "/dashboard");
+      router.push(user.role === "PROVIDER" ? "/provider/profile" : "/dashboard");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed. Please try again.");
@@ -58,6 +58,7 @@ export default function RegisterPage() {
               <input
                 className={inputClass}
                 placeholder="Full name"
+                autoComplete="name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 required
@@ -67,6 +68,7 @@ export default function RegisterPage() {
               <input
                 className={inputClass}
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -78,6 +80,7 @@ export default function RegisterPage() {
                 <input
                   className={inputClass}
                   type="password"
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -89,6 +92,7 @@ export default function RegisterPage() {
                 <input
                   className={inputClass}
                   type="password"
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}

@@ -6,6 +6,7 @@ import { Booking } from 'src/_core/entities/bookings.entity';
 import { Provider } from 'src/_core/entities/providers.entity';
 import { Service } from 'src/_core/entities/services.entity';
 import { User } from 'src/_core/entities/users.entity';
+import { Availability } from 'src/_core/entities/availability.entity';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { User } from 'src/_core/entities/users.entity';
       User,
       Provider,
       Service,
+      Availability,
     ]),
   ],
   controllers: [BookingsController],
