@@ -4,7 +4,7 @@ import {
   IsNotEmpty,
   IsString,
 } from 'class-validator';
-import { BookingStatus } from 'src/_core/models';
+import { BookingStatus } from '../../../_core/models';
 
 export class CreateBookingDto {
   @IsString()

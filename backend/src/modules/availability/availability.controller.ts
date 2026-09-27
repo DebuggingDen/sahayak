@@ -12,8 +12,8 @@ import {
 
 import { AvailabilityService } from './services/availability.service';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { UserRole } from 'src/_core/models';
-import type { AuthRequest } from 'src/_core/models';
+import { UserRole } from '../../_core/models';
+import type { AuthRequest } from '../../_core/models';
 import { JwtAuthGuard } from '../auth/guards/jwt.auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { CreateAvailabilityDto, UpdateAvailabilityDto } from './dto/availability.dto';

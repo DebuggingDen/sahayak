@@ -5,8 +5,8 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Availability } from 'src/_core/entities/availability.entity';
-import { Provider } from 'src/_core/entities/providers.entity';
+import { Availability } from '../../../_core/entities/availability.entity';
+import { Provider } from '../../../_core/entities/providers.entity';
 import { CreateAvailabilityDto, UpdateAvailabilityDto } from '../dto/availability.dto';
 
 @Injectable()

@@ -12,8 +12,8 @@ import {
 import { BookingsService } from './services/bookings.service';
 import { Roles } from '../auth/decorators/roles.decorator';
 
-import { UserRole } from 'src/_core/models';
-import type { AuthRequest } from 'src/_core/models';
+import { UserRole } from '../../_core/models';
+import type { AuthRequest } from '../../_core/models';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt.auth.guard';
 import { CreateBookingDto, UpdateBookingStatusDto } from './dto/bookings.dto';

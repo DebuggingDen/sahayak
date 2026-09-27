@@ -1,6 +1,6 @@
 import { Body, Controller, Post, UseGuards, Request, Get, Patch, Param } from '@nestjs/common';
-import { UserRole } from 'src/_core/models';
-import type { AuthRequest } from 'src/_core/models';
+import { UserRole } from '../../_core/models';
+import type { AuthRequest } from '../../_core/models';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt.auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
