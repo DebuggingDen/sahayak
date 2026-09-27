@@ -6,7 +6,7 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
-import { UserRole } from 'src/_core/models';
+import { UserRole } from '../../../_core/models';
 
 export class RegisterDto {
   @IsString()

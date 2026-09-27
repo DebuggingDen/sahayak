@@ -3,7 +3,7 @@ import { Request, Body, Controller, Get, Post, UseGuards } from '@nestjs/common'
 import { AuthService } from './services/auth.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 import { JwtAuthGuard } from './guards/jwt.auth.guard';
-import type { AuthRequest } from 'src/_core/models';
+import type { AuthRequest } from '../../_core/models';
 
 @Controller('auth')
 export class AuthController {

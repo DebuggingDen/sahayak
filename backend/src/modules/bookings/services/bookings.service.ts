@@ -6,12 +6,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Repository } from 'typeorm';
 
-import { Booking } from 'src/_core/entities/bookings.entity';
-import { User } from 'src/_core/entities/users.entity';
-import { BookingStatus, UserRole } from 'src/_core/models';
+import { Booking } from '../../../_core/entities/bookings.entity';
+import { User } from '../../../_core/entities/users.entity';
+import { BookingStatus, UserRole } from '../../../_core/models';
 import { CreateBookingDto, UpdateBookingStatusDto } from '../dto/bookings.dto';
-import { Availability } from 'src/_core/entities/availability.entity';
-import { Service } from 'src/_core/entities/services.entity';
+import { Availability } from '../../../_core/entities/availability.entity';
+import { Service } from '../../../_core/entities/services.entity';
 
 @Injectable()
 export class BookingsService {

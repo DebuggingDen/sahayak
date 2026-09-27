@@ -7,9 +7,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import Razorpay from 'razorpay';
 import * as crypto from 'crypto';
-import { Payment } from 'src/_core/entities/payments.entity';
-import { Booking } from 'src/_core/entities/bookings.entity';
-import { BookingStatus, PaymentStatus } from 'src/_core/models';
+import { Payment } from '../../../_core/entities/payments.entity';
+import { Booking } from '../../../_core/entities/bookings.entity';
+import { BookingStatus, PaymentStatus } from '../../../_core/models';
 import { VerifyPaymentDto } from '../dto/payments.dto';
 
 @Injectable()

@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Provider } from 'src/_core/entities/providers.entity';
+import { Provider } from '../../../_core/entities/providers.entity';
 import { Repository } from 'typeorm';
 import { CreateProviderDto, UpdateProviderDto } from '../dto/providers.dto';
 

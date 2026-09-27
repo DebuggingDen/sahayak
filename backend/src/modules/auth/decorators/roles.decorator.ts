@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import { UserRole } from 'src/_core/models';
+import { UserRole } from '../../../_core/models';
 
 export const ROLES_KEY = 'roles';
 
