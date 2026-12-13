@@ -1,10 +1,10 @@
-import { User } from "./entities/users.entity";
+import { User } from './entities/users.entity';
 import { Request } from 'express';
 
 export enum UserRole {
-    CUSTOMER = 'CUSTOMER',
-    PROVIDER = 'PROVIDER',
-    ADMIN = 'ADMIN',
+  CUSTOMER = 'CUSTOMER',
+  PROVIDER = 'PROVIDER',
+  ADMIN = 'ADMIN',
 }
 
 export interface JwtPayload {
@@ -28,4 +28,11 @@ export enum PaymentStatus {
   PENDING = 1,
   SUCCESS = 2,
   FAILED = 3,
+}
+
+export enum OrderCreationStatus {
+  CREATING = 'CREATING',
+  READY = 'READY',
+  RETRYABLE_FAILURE = 'RETRYABLE_FAILURE',
+  RECONCILIATION_REQUIRED = 'RECONCILIATION_REQUIRED',
 }
