@@ -17,7 +17,11 @@ export function getStoredToken(): string | null {
     return null;
   }
 
-  return window.localStorage.getItem(TOKEN_KEY);
+  try {
+    return window.localStorage.getItem(TOKEN_KEY) ?? window.sessionStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
 }
 
 interface RegisterInput {
@@ -38,12 +42,24 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function clearToken() {
-  window.localStorage.removeItem(TOKEN_KEY);
-  document.cookie = `${TOKEN_KEY}=; Path=/; Max-Age=0`;
+  try {
+    window.localStorage.removeItem(TOKEN_KEY);
+    window.sessionStorage.removeItem(TOKEN_KEY);
+  } finally {
+    document.cookie = `${TOKEN_KEY}=; Path=/; Max-Age=0; SameSite=Lax`;
+  }
 }
 
 function persistToken(token: string, remember: boolean) {
-  window.localStorage.setItem(TOKEN_KEY, token);
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.sessionStorage.removeItem(TOKEN_KEY);
+
+  if (remember) {
+    window.localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    window.sessionStorage.setItem(TOKEN_KEY, token);
+  }
+
   const maxAge = remember ? "; Max-Age=2592000" : "";
   document.cookie = `${TOKEN_KEY}=${token}; Path=/; SameSite=Lax${maxAge}`;
 }
