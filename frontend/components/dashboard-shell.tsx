@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth-context";
 
 const customerLinks = [
@@ -28,8 +28,29 @@ export function DashboardShell({
   title: string;
   mode?: "customer" | "provider";
 }) {
-  const { logout } = useAuth();
+  const { logout, user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const expectedRole = mode === "provider" ? "PROVIDER" : "CUSTOMER";
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.replace(`/login?from=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    if (user.role !== expectedRole) {
+      router.replace(user.role === "PROVIDER" ? "/provider/profile" : "/dashboard");
+    }
+  }, [expectedRole, loading, pathname, router, user]);
+
+  if (loading || !user || user.role !== expectedRole) {
+    return (
+      <div className="min-h-screen bg-slate-50 px-4 py-12 text-center text-sm text-slate-600">
+        Checking your account...
+      </div>
+    );
+  }
   const links = mode === "provider" ? providerLinks : customerLinks;
 
   function handleLogout() {
