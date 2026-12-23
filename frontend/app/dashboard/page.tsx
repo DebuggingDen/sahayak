@@ -20,7 +20,13 @@ export default function DashboardPage() {
     return () => { cancelled = true; };
   }, []);
 
-  const upcoming = bookings.filter((booking) => booking.status === bookingStatuses.PENDING || booking.status === bookingStatuses.CONFIRMED);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const upcoming = bookings.filter((booking) => {
+    const bookingDate = new Date(`${booking.bookingDate}T00:00:00`);
+    return bookingDate >= today &&
+      (booking.status === bookingStatuses.PENDING || booking.status === bookingStatuses.CONFIRMED);
+  });
   const completed = bookings.filter((booking) => booking.status === bookingStatuses.COMPLETED);
   const cancelled = bookings.filter((booking) => booking.status === bookingStatuses.CANCELLED);
 
@@ -47,7 +53,6 @@ export default function DashboardPage() {
         {loading ? <p className="mt-4 rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading bookings...</p> : null}
         {error ? <div className="mt-4"><RetryMessage message={error} onRetry={() => window.location.reload()} /></div> : null}
         <div className="mt-4 grid gap-4">
-          {loading ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading bookings...</p> : null}
           {!loading && !error && upcoming.length ? (
             upcoming.map((booking) => (
               <Link key={booking.id} href={`/dashboard/bookings/${booking.id}`} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm hover:border-sky-200">
@@ -72,7 +77,7 @@ export default function DashboardPage() {
           {loading ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Loading recent bookings...</p> : null}
           {!loading && !error && bookings.length === 0 ? <EmptyState title="No recent bookings." action={{ href: "/services", label: "Browse Services" }} /> : null}
           {!loading && !error ? bookings.slice(0, 4).map((booking) => (
-            <div key={booking.id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <Link key={booking.id} href={`/dashboard/bookings/${booking.id}`} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm hover:border-sky-200">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-semibold text-slate-950">{booking.service?.name ?? "Service"}</p>
@@ -80,7 +85,7 @@ export default function DashboardPage() {
                 </div>
                 <StatusBadge status={bookingStatusLabel(booking.status)} />
               </div>
-            </div>
+            </Link>
           )) : null}
         </div>
       </section>
