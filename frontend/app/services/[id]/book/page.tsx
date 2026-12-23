@@ -54,7 +54,7 @@ export default function BookingPage() {
             </FormField>
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField label="Date">
-                <input className={inputClass} type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+                <input className={inputClass} type="date" min={new Date().toLocaleDateString("en-CA")} value={date} onChange={(event) => setDate(event.target.value)} required />
               </FormField>
               <FormField label="Time">
                 <input className={inputClass} type="time" value={time} onChange={(event) => setTime(event.target.value)} required />
@@ -73,6 +73,7 @@ export default function BookingPage() {
               <div className="flex justify-between gap-4"><dt className="text-slate-500">Provider</dt><dd className="font-medium">{service.provider?.businessName ?? service.provider?.user?.name ?? "Provider"}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-slate-500">Price</dt><dd className="font-medium">{formatPrice(service.price)}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-slate-500">Booking date</dt><dd className="font-medium">{date || "Select a date"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Start time</dt><dd className="font-medium">{time || "Select a time"}</dd></div>
               <div className="border-t border-slate-200 pt-4 flex justify-between gap-4 text-base"><dt className="font-semibold">Total</dt><dd className="font-semibold">{formatPrice(service.price)}</dd></div>
             </dl>
           </aside>
