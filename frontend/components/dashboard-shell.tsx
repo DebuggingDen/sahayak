@@ -40,7 +40,7 @@ export function DashboardShell({
       return;
     }
     if (user.role !== expectedRole) {
-      router.replace(user.role === "PROVIDER" ? "/provider/profile" : "/dashboard");
+      router.replace(user.role === "PROVIDER" ? "/provider/profile" : user.role === "CUSTOMER" ? "/dashboard" : "/");
     }
   }, [expectedRole, loading, pathname, router, user]);
 
