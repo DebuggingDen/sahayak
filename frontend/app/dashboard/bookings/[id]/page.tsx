@@ -10,7 +10,7 @@ import { formatPrice } from "@/lib/format";
 
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
   }
 }
 
@@ -72,20 +72,22 @@ export default function BookingDetailsPage() {
             setPaymentMessage("Payment was cancelled. You can try again.");
           },
         },
-        'payment.failed': (response: { error?: { description?: string } }) => {
-          setWorking(false);
-          setError(response.error?.description ?? "Payment failed. Please try again.");
-        },
+
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             const result = await paymentsApi.verify({ razorpayOrderId: response.razorpay_order_id, razorpayPaymentId: response.razorpay_payment_id, razorpaySignature: response.razorpay_signature });
             setPaymentMessage(result.message);
+            setBooking(await bookingsApi.get(id));
           } catch (requestError) {
             setError(requestError instanceof Error ? requestError.message : "Payment verification failed.");
           } finally {
             setWorking(false);
           }
         },
+      });
+      checkout.on("payment.failed", (response) => {
+        setWorking(false);
+        setError(response.error?.description ?? "Payment failed. Please try again.");
       });
       checkout.open();
     } catch (requestError) {
